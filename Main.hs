@@ -175,7 +175,8 @@ myZipWith f (x:xs) (y:ys) = (f x y) : myZipWith f xs ys
 -- Exemplos:
 --   mySpan (\x -> x < 3) [1, 2, 3, 1] -> ([1, 2], [3, 1])
 --   mySpan (\x -> x > 5) [1, 9] -> ([], [1, 9])
--- mySpan :: (a -> Bool) -> [a] -> ([a], [a])
+mySpan :: (a -> Bool) -> [a] -> ([a], [a])
+mySpan p xs = (takeWhile p xs, dropWhile p xs)
 
 -- 15 [MÉDIO] partition
 -- Retorna o par (aceitos, rejeitados): aceitos contém os elementos que
@@ -184,7 +185,8 @@ myZipWith f (x:xs) (y:ys) = (f x y) : myZipWith f xs ys
 -- Exemplos:
 --   partition (\x -> x `mod` 2 == 0) [-3, 4, 0, 5, 2] -> ([4, 0, 2], [-3, 5])
 --   partition (\x -> x > 0) [] -> ([], [])
--- partition :: (a -> Bool) -> [a] -> ([a], [a])
+partition :: (a -> Bool) -> [a] -> ([a], [a])
+partition p xs = (filter p xs, filter (not . p) xs)
 
 -- 16 [MÉDIO] composeAll
 -- Aplica ao valor x todas as funções da lista, da esquerda para a direita: a
@@ -193,7 +195,9 @@ myZipWith f (x:xs) (y:ys) = (f x y) : myZipWith f xs ys
 -- Exemplos:
 --   composeAll [\x -> x + 2, \x -> x * x, \x -> x - 1] 3 -> 24
 --   composeAll [] 9 -> 9
--- composeAll :: [a -> a] -> a -> a
+composeAll :: [a -> a] -> a -> a
+composeAll [] x = x
+composeAll (f:fs) x = composeAll fs $ f x
 
 -- 17 [MÉDIO] removeDuplicates
 -- Remove os elementos repetidos, mantendo apenas a primeira ocorrência de cada
@@ -201,7 +205,8 @@ myZipWith f (x:xs) (y:ys) = (f x y) : myZipWith f xs ys
 -- Exemplos:
 --   removeDuplicates [3, 1, 3, 2, 1] -> [3, 1, 2]
 --   removeDuplicates [] -> []
--- removeDuplicates :: Eq a => [a] -> [a]
+removeDuplicates :: Eq a => [a] -> [a]
+removeDuplicates xs = foldl (\acc x -> if x `elem` acc then acc else acc ++ [x]) [] xs
 
 -- 18 [MÉDIO] insertionSortBy
 -- Ordena a lista por inserção. A função le a b devolve True quando a pode vir
@@ -211,7 +216,14 @@ myZipWith f (x:xs) (y:ys) = (f x y) : myZipWith f xs ys
 --   insertionSortBy (\a b -> a <= b) [3, 1, 2] -> [1, 2, 3]
 --   insertionSortBy (\a b -> a >= b) [3, 1, 2] -> [3, 2, 1]
 --   insertionSortBy (\a b -> fst a <= fst b) [(2, 'a'), (1, 'b'), (2, 'c')] -> [(1, 'b'), (2, 'a'), (2, 'c')]
--- insertionSortBy :: (a -> a -> Bool) -> [a] -> [a]
+insertionSortBy :: (a -> a -> Bool) -> [a] -> [a]
+insertionSortBy _ [] = []
+insertionSortBy le xs = lt ++ x : gt
+    where
+        x = last xs
+        xs' = init xs
+        xs'' = insertionSortBy le xs'
+        (lt, gt) = span (`le` x) xs''
 
 -- 19 [MÉDIO] compress
 -- Elimina duplicatas consecutivas de uma lista, mantendo um representante de
@@ -219,7 +231,11 @@ myZipWith f (x:xs) (y:ys) = (f x y) : myZipWith f xs ys
 -- Exemplos:
 --   compress [1, 1, 2, 1, 1, 3] -> [1, 2, 1, 3]
 --   compress [] -> []
--- compress :: Eq a => [a] -> [a]
+compress :: Eq a => [a] -> [a]
+compress [] = []
+compress (x:xs) = x : compress xs'
+    where
+        xs' = dropWhile ((==) x) xs
 
 -- 20 [MÉDIO] pack
 -- Empacota os elementos duplicados consecutivos em sublistas.
@@ -227,6 +243,8 @@ myZipWith f (x:xs) (y:ys) = (f x y) : myZipWith f xs ys
 --   pack [1, 1, 2, 3, 3, 3, 1] -> [[1, 1], [2], [3, 3, 3], [1]]
 --   pack [] -> []
 -- pack :: Eq a => [a] -> [[a]]
+pack [] = []
+pack (x:xs) = let (fst, snd) = span ((==) x) xs in (x : fst) : pack snd
 
 -- 21 [MÉDIO] encode
 -- Compressão por tamanho de sequência: cada bloco de elementos duplicados
@@ -577,9 +595,7 @@ myZipWith f (x:xs) (y:ys) = (f x y) : myZipWith f xs ys
 --   powerSet [] -> [[]]
 powerSet :: [a] -> [[a]]
 powerSet [] = [[]]
-powerSet (x:xs) =
-    let ps = powerSet xs in
-        map (x :) ps ++ ps
+powerSet (x:xs) = map (x :) ps ++ ps where ps = powerSet xs
 
 -- 55 [DIFÍCIL] combinations
 -- Retorna todas as formas de escolher k elementos da lista, preservando a
@@ -600,7 +616,14 @@ combinations k xs = filter ((==) k . length) $ powerSet xs
 --   hanoi 2 -> [('A', 'B'), ('A', 'C'), ('B', 'C')]
 --   hanoi 1 -> [('A', 'C')]
 --   hanoi 0 -> []
--- hanoi :: Int -> [(Char, Char)]
+hanoi :: Int -> [(Char, Char)]
+hanoi n =
+    let
+        go :: Int -> Char -> Char -> Char -> [(Char, Char)]
+        go 0 _ _ _ = []
+        go n from to aux = go (pred n) from aux to ++ (from, to) : go (pred n) aux to from
+    in
+        go n 'A' 'C' 'B'
 
 -- 57 [DIFÍCIL] longestIncreasing
 -- Retorna uma subsequência estritamente crescente de comprimento máximo
