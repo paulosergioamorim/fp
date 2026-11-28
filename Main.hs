@@ -253,7 +253,9 @@ pack (x:xs) = let (fst, snd) = span ((==) x) xs in (x : fst) : pack snd
 -- Exemplos:
 --   encode "aaaabccaadeeee" -> [(4, 'a'), (1, 'b'), (2, 'c'), (2, 'a'), (1, 'd'), (4, 'e')]
 --   encode [] -> []
--- encode :: Eq a => [a] -> [(Int, a)]
+encode :: Eq a => [a] -> [(Int, a)]
+encode [] = []
+encode xs = let (fst, snd) = span ((==) $ head xs) xs in (length fst, head fst) : encode snd
 
 -- 22 [MÉDIO] decode
 -- Inversa de encode: dada uma lista de pares (n, e), reconstrói a lista
@@ -261,7 +263,9 @@ pack (x:xs) = let (fst, snd) = span ((==) x) xs in (x : fst) : pack snd
 -- Exemplos:
 --   decode [(2, 7), (1, 5), (3, 7)] -> [7, 7, 5, 7, 7, 7]
 --   decode [] -> []
--- decode :: [(Int, a)] -> [a]
+decode :: [(Int, a)] -> [a]
+decode [] = []
+decode (x:xs) = let (n, e) = x in (map (\_ -> e) [1..n]) ++ decode xs
 
 -- 23 [MÉDIO] splitToken
 -- Divide a lista em sublistas usando o valor t como marcador. O marcador não
