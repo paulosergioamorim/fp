@@ -275,7 +275,13 @@ decode (x:xs) = let (n, e) = x in (map (\_ -> e) [1..n]) ++ decode xs
 --   splitToken 2 [1, 2, 3, 4, 2, 5, 67, 8, 9, 0, 3] -> [[1], [3, 4], [5, 67, 8, 9, 0, 3]]
 --   splitToken 0 [0, 1, 0, 0, 2] -> [[], [1], [], [2]]
 --   splitToken 0 [] -> [[]]
--- splitToken :: Eq a => a -> [a] -> [[a]]
+splitToken :: Eq a => a -> [a] -> [[a]]
+splitToken t [] = [[]]
+splitToken t xs = aux fst snd
+    where
+        (fst, snd) = span (/= t) xs
+        aux fst [] = [fst]
+        aux fst (_:snd) = fst : splitToken t snd
 
 -- 24 [MÉDIO] joinToken
 -- Inversa de split_token/splitToken: concatena as sublistas usando o valor t
@@ -284,7 +290,10 @@ decode (x:xs) = let (n, e) = x in (map (\_ -> e) [1..n]) ++ decode xs
 --   joinToken 0 [[1], [2, 3], [4]] -> [1, 0, 2, 3, 0, 4]
 --   joinToken 0 [[], [1]] -> [0, 1]
 --   joinToken 0 [] -> []
--- joinToken :: a -> [[a]] -> [a]
+joinToken :: a -> [[a]] -> [a]
+joinToken _ [] = []
+joinToken t (x:[]) = x
+joinToken t (x:xs) = x ++ t : joinToken t xs
 
 -- 25 [MÉDIO] primeFactors
 -- Fatora um inteiro n >= 1 em uma lista de pares (fator, frequência), com os
@@ -293,7 +302,34 @@ decode (x:xs) = let (n, e) = x in (map (\_ -> e) [1..n]) ++ decode xs
 --   primeFactors 8 -> [(2, 3)]
 --   primeFactors 42 -> [(2, 1), (3, 1), (7, 1)]
 --   primeFactors 1 -> []
--- primeFactors :: Int -> [(Int, Int)]
+primeFactors :: Int -> [(Int, Int)]
+primeFactors x = swap <$> (encode . factors) x
+
+swap (x,y) = (y,x)
+
+factors :: Int -> [Int]
+factors 1 = []
+factors x = aux x 2
+    where
+        aux 0 _ = []
+        aux 1 _ = []
+        aux x p
+            | x `mod` p == 0 = p : aux (x `div` p) p
+            | otherwise      = aux x (nextPrime p)
+
+isPrime :: Int -> Bool
+isPrime x
+    | x < 2     = False
+    | x == 2    = True
+    | otherwise = aux x 2
+    where
+        aux 0 _ = False
+        aux 1 _ = False
+        aux 2 _ = True
+        aux x k = (x `mod` k /= 0) && (k * k > x || aux x (k+1))
+
+nextPrime :: Int -> Int
+nextPrime x = if isPrime (x+1) then x+1 else nextPrime (x+1)
 
 -- 26 [MÉDIO] pyths
 -- Uma tripla (x, y, z) de inteiros positivos é pitagórica se x*x + y*y == z*z.
@@ -302,7 +338,11 @@ decode (x:xs) = let (n, e) = x in (map (\_ -> e) [1..n]) ++ decode xs
 -- Exemplos:
 --   pyths 5 -> [(3, 4, 5), (4, 3, 5)]
 --   pyths 10 -> [(3, 4, 5), (4, 3, 5), (6, 8, 10), (8, 6, 10)]
--- pyths :: Int -> [(Int, Int, Int)]
+pyths :: Int -> [(Int, Int, Int)]
+pyths n = [(x,y,z) | x <- [1..n], y <- [1..n], z <- [1..n], x*x+y*y==z*z]
+
+divisors x = [d | d <- [1..x], x `mod` d == 0]
+isPerfect x = let ds = init $ divisors x in sum ds == x
 
 -- 27 [MÉDIO] perfects
 -- Um inteiro positivo é perfeito se é igual à soma de seus divisores,
@@ -311,7 +351,7 @@ decode (x:xs) = let (n, e) = x in (map (\_ -> e) [1..n]) ++ decode xs
 -- Exemplos:
 --   perfects 500 -> [6, 28, 496]
 --   perfects 5 -> []
--- perfects :: Int -> [Int]
+perfects n = [x | x <- [1..n], isPerfect x]
 
 -- 28 [MÉDIO] rotate
 -- Retorna a lista após k rotações de uma posição para a esquerda. Se k for
