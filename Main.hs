@@ -361,7 +361,13 @@ perfects n = [x | x <- [1..n], isPerfect x]
 --   rotate 7 [1, 2, 3, 4, 5] -> [3, 4, 5, 1, 2]
 --   rotate (-1) [1, 2, 3, 4] -> [4, 1, 2, 3]
 --   rotate 10 [] -> []
--- rotate :: Int -> [a] -> [a]
+rotate :: Int -> [a] -> [a]
+rotate _ [] = []
+rotate 0 xs = xs
+rotate k xs
+    | k > length xs = rotate (k `mod` length xs) xs
+    | k > 0         = rotate (k-1) $ (head $ tail xs) : (tail . tail) xs ++ [(xs !! 0)]
+    | k < 0         = rotate (k+1) $ (last xs) : (init . init) xs ++ [(last . init) xs]
 
 -- 29 [MÉDIO] windows
 -- Retorna todas as sublistas contíguas de tamanho k (k > 0), avançando uma
@@ -371,7 +377,10 @@ perfects n = [x | x <- [1..n], isPerfect x]
 --   windows 3 [4, 1, 7, 3] -> [[4, 1, 7], [1, 7, 3]]
 --   windows 1 [8, 5] -> [[8], [5]]
 --   windows 3 [1, 2] -> []
--- windows :: Int -> [a] -> [[a]]
+windows :: Int -> [a] -> [[a]]
+windows k xs
+    | k > length xs = []
+    | otherwise     = take k xs : windows k (tail xs)
 
 -- 30 [MÉDIO] histogram
 -- Produz uma lista de pares (valor, frequência total). Cada valor aparece uma
@@ -380,7 +389,8 @@ perfects n = [x | x <- [1..n], isPerfect x]
 -- Exemplos:
 --   histogram [3, 1, 3, 2, 1, 3] -> [(3, 3), (1, 2), (2, 1)]
 --   histogram [] -> []
--- histogram :: Eq a => [a] -> [(a, Int)]
+histogram :: Eq a => [a] -> [(a, Int)]
+histogram xs = map (\x -> (x, countIf (== x) xs)) $ removeDuplicates xs
 
 -- ============================================================================
 -- PARTE 3 - DIFÍCEIS (31 a 60)
