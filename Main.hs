@@ -392,6 +392,12 @@ windows k xs
 histogram :: Eq a => [a] -> [(a, Int)]
 histogram xs = map (\x -> (x, countIf (== x) xs)) $ removeDuplicates xs
 
+splitHalf xs = (fst, snd)
+    where
+        mid = length xs `div` 2
+        fst = take mid xs
+        snd = drop mid xs
+
 -- ============================================================================
 -- PARTE 3 - DIFÍCEIS (31 a 60)
 -- ============================================================================
@@ -404,7 +410,17 @@ histogram xs = map (\x -> (x, countIf (== x) xs)) $ removeDuplicates xs
 --   mergeSortBy (\a b -> fst a <= fst b) [(2, 'a'), (1, 'b'), (2, 'c'), (1, 'd')] -> [(1, 'b'), (1, 'd'), (2, 'a'), (2, 'c')]
 --   mergeSortBy (\a b -> a >= b) [1, 3, 2] -> [3, 2, 1]
 --   mergeSortBy (\a b -> a <= b) [] -> []
--- mergeSortBy :: (a -> a -> Bool) -> [a] -> [a]
+mergeSortBy :: (a -> a -> Bool) -> [a] -> [a]
+mergeSortBy le [] = []
+mergeSortBy le (x:[]) = [x]
+mergeSortBy le xs = merge le (mergeSortBy le fst) (mergeSortBy le snd)
+    where
+        (fst, snd) = splitHalf xs
+        merge le [] ys = ys
+        merge le xs [] = xs
+        merge le (x:xs) (y:ys)
+            | le x y = x : merge le xs (y:ys)
+            | otherwise = y : merge le (x:xs) ys
 
 -- 32 [DIFÍCIL] quickSelect
 -- Retorna Just o elemento que ocuparia o índice k (a partir de zero) se a
