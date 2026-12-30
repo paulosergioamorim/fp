@@ -431,7 +431,18 @@ mergeSortBy le xs = merge le (mergeSortBy le fst) (mergeSortBy le snd)
 --   quickSelect 2 [7, 2, 5, 2, 9] -> Just 5
 --   quickSelect 1 [7, 2, 5, 2, 9] -> Just 2
 --   quickSelect (-1) [4, 1] -> Nothing
--- quickSelect :: Ord a => Int -> [a] -> Maybe a
+quickSelect :: Ord a => Int -> [a] -> Maybe a
+quickSelect k xs
+    | k < 0 || k >= length xs   = Nothing
+    | k < length lt             = quickSelect k lt
+    | k < length lt + length eq = Just pivot
+    | otherwise                 = quickSelect (k - length lt - length eq) gt
+    where
+        mid = length xs `div` 2
+        pivot = xs !! mid
+        lt = filter (< pivot) xs
+        eq = filter (== pivot) xs
+        gt = filter (> pivot) xs
 
 -- 33 [DIFÍCIL] convolve
 -- Cada lista representa os coeficientes de um polinômio, do termo constante
